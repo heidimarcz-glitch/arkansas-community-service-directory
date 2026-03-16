@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arkansas Community Service Directory</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f9f9f7; color: #1a1a18; min-height: 100vh; }
+  a { color: #185FA5; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .page { max-width: 1000px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+
+  .hdr { padding: 2rem 0 1.5rem; }
+  .hdr h1 { font-size: 22px; font-weight: 600; color: #1a1a18; margin-bottom: 4px; }
+  .hdr p { font-size: 14px; color: #666662; }
+
+  /* Region tabs */
+  .region-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid #e0dfd8; margin-bottom: 0; }
+  .rt { padding: 10px 20px; font-size: 13px; font-weight: 500; background: none; border: none; border-bottom: 2px solid transparent; color: #888780; cursor: pointer; transition: all .15s; margin-bottom: -1px; }
+  .rt:hover { color: #1a1a18; }
+  .rt.on { color: #1a1a18; border-bottom-color: #1a1a18; }
+
+  /* Welcome */
+  .welcome { padding: 3.5rem 1rem 2.5rem; text-align: center; }
+  .welcome p { font-size: 14px; color: #888780; line-height: 1.8; }
+  .welcome .hint { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 1rem; font-size: 12px; color: #aaa; }
+
+  /* Filters panel */
+  .filters-panel { display: none; padding-top: 16px; }
+
+  .filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .filter-label { font-size: 12px; color: #aaa; margin-right: 2px; white-space: nowrap; }
+  .sb { padding: 4px 11px; font-size: 12px; font-weight: 500; border: 1px solid #d3d1c7; border-radius: 99px; background: #fff; color: #5f5e5a; cursor: pointer; transition: all .15s; }
+  .sb:hover { border-color: #888780; color: #1a1a18; }
+  .sb.on { background: #E6F1FB; border-color: #378ADD; color: #185FA5; }
+
+  .srch { position: relative; margin-bottom: 1rem; }
+  .srch input { width: 100%; padding: 9px 12px 9px 36px; font-size: 14px; border: 1px solid #d3d1c7; border-radius: 8px; background: #fff; color: #1a1a18; outline: none; transition: border-color .15s; }
+  .srch input:focus { border-color: #888780; }
+  .srch svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); opacity: .35; pointer-events: none; }
+
+  .stats { font-size: 12px; color: #aaa; margin-bottom: .75rem; }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+
+  .card { background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s; }
+  .card:hover { border-color: #b4b2a9; }
+  .card.rco { border-left: 2px solid #7F77DD; }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-name { font-size: 14px; font-weight: 600; color: #1a1a18; line-height: 1.35; }
+  .card-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+
+  .badge { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+  .rco-pill { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 99px; background: #AFA9EC; color: #26215C; }
+
+  .b-food     { background: #E1F5EE; color: #085041; }
+  .b-animal   { background: #EAF3DE; color: #3B6D11; }
+  .b-recovery { background: #EEEDFE; color: #3C3489; }
+  .b-shelter  { background: #FAEEDA; color: #854F0B; }
+  .b-family   { background: #E6F1FB; color: #185FA5; }
+  .b-env      { background: #E1F5EE; color: #085041; }
+  .b-advocacy { background: #FCEBEB; color: #A32D2D; }
+  .b-health   { background: #FAECE7; color: #993C1D; }
+
+  .sw-note { font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 5px; }
+  .sw-dot { width: 5px; height: 5px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
+
+  .card-desc { font-size: 12px; color: #5f5e5a; line-height: 1.55; }
+
+  .card-meta { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+  .meta-row { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: #5f5e5a; }
+  .meta-row svg { margin-top: 1px; flex-shrink: 0; opacity: .4; }
+
+  .empty { padding: 3rem 1rem; text-align: center; color: #aaa; font-size: 14px; grid-column: 1 / -1; }
+
+  @media (max-width: 600px) {
+    .rt { padding: 9px 13px; font-size: 12px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <h1>Arkansas Community Service Directory</h1>
+    <p>Volunteer &amp; community service opportunities across Arkansas</p>
+  </div>
+
+  <div class="region-tabs" id="rtabs"></div>
+
+  <div id="welcome" class="welcome">
+    <p>Select a region above to browse organizations<br>accepting volunteer and community service hours.</p>
+    <div class="hint">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1.5A4.5 4.5 0 0113 6c0 3-5 8.5-5 8.5S3 9 3 6a4.5 4.5 0 015-4.5z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="6" r="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      Statewide &nbsp;·&nbsp; Northwest AR &nbsp;·&nbsp; Central AR &nbsp;·&nbsp; Northeast AR &nbsp;·&nbsp; Southwest AR
+    </div>
+  </div>
+
+  <div class="filters-panel" id="filters-panel">
+    <div class="filter-bar">
+      <span class="filter-label">Filter by type:</span>
+      <div id="subcats" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+    <div class="srch">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="#1a1a18" stroke-width="1.5"/><path d="M10 10l3.5 3.5" stroke="#1a1a18" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="q" type="text" placeholder="Search by name, description, or address…" oninput="render()" />
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+</div>
+
+<script>
+const REGIONS = [
+  { id: "statewide", l: "Statewide" },
+  { id: "nwa",       l: "Northwest AR" },
+  { id: "central",   l: "Central AR" },
+  { id: "ne",        l: "Northeast AR" },
+  { id: "sw",        l: "Southwest AR" },
+];
+
+const SUBCATS = [
+  { id: "all",      l: "All types" },
+  { id: "food",     l: "Food Banks" },
+  { id: "animal",   l: "Animal Services" },
+  { id: "recovery", l: "Recovery & Drug Court" },
+  { id: "shelter",  l: "Shelter & Housing" },
+  { id: "family",   l: "Youth & Family" },
+  { id: "env",      l: "Environmental" },
+  { id: "advocacy", l: "Advocacy & Justice" },
+  { id: "health",   l: "Health & Wellness" },
+];
+
+const SL = {
+  food: "Food Banks", animal: "Animal Services", recovery: "Recovery & Drug Court",
+  shelter: "Shelter & Housing", family: "Youth & Family", env: "Environmental",
+  advocacy: "Advocacy & Justice", health: "Health & Wellness",
+};
+
+const ORGS = [
+  // ── STATEWIDE ──
+  { name:"Arkansas Foodbank", region:"statewide", sub:"food", phone:"(501) 565-8121", web:"https://arkansasfoodbank.org", addr:"4301 W 65th St, Little Rock, AR 72209", desc:"Packing food boxes and warehouse sorting across the state." },
+  { name:"Goodwill Industries of Arkansas", region:"statewide", sub:"advocacy", phone:"(501) 372-5100", web:"https://goodwillar.org", desc:"Retail, job training, and community donation programs." },
+  { name:"Habitat for Humanity of Central Arkansas", region:"statewide", sub:"shelter", phone:"(501) 376-4434", web:"https://habitatcentralar.org", desc:"Building affordable homes for families in need." },
+  { name:"The Salvation Army Arkansas", region:"statewide", sub:"shelter", phone:"(501) 374-9296", web:"https://salvationarmyusa.org", desc:"Emergency assistance, shelter, and community programs." },
+  { name:"Our House Shelter", region:"statewide", sub:"shelter", phone:"(501) 374-7383", web:"https://ourhouseshelter.org", desc:"Transitional housing and support for homeless families." },
+  { name:"Potluck Food Rescue", region:"statewide", sub:"food", phone:"(501) 398-2921", web:"https://potluckfoodrescue.org", desc:"Rescuing surplus food and distributing to those in need." },
+  { name:"Arkansas Rice Depot", region:"statewide", sub:"food", phone:"(501) 565-8121", web:"https://arkansasricedepot.org", desc:"Food distribution and hunger relief across the state." },
+  { name:"Easterseals Arkansas", region:"statewide", sub:"health", phone:"(501) 227-3600", web:"https://eastersealsar.com", desc:"Volunteer support for programs serving people with disabilities." },
+  { name:"Heifer International", region:"statewide", sub:"advocacy", phone:"(855) 948-6437", web:"https://www.heifer.org", desc:"Volunteer events and agriculture education programs." },
+  { name:"Arkansas Crisis Center", region:"statewide", sub:"health", web:"https://arcrisis.org", desc:"Statewide crisis intervention and mental health support." },
+  { name:"Arkansas Children's Hospital Volunteer Services", region:"statewide", sub:"health", web:"https://archildrens.org", desc:"Volunteer services supporting pediatric patients and families." },
+  { name:"Arkansas Dept. of Human Services Volunteer Program", region:"statewide", sub:"advocacy", phone:"(501) 682-8770", web:"https://humanservices.arkansas.gov", addr:"1 Capitol Mall, Little Rock, AR 72201", desc:"Volunteer opportunities across DHS programs and services statewide." },
+  { name:"The CALL in Arkansas", region:"statewide", sub:"family", phone:"(501) 907-4928", web:"https://thecallinarkansas.org", desc:"Recruiting and supporting foster and adoptive families across Arkansas." },
+  { name:"Arkansas Early Learning", region:"statewide", sub:"family", web:"https://arearlylearning.org", desc:"Early childhood education and family support programs." },
+  { name:"Little Rock Animal Village", region:"statewide", sub:"animal", phone:"(501) 376-3067", web:"https://friendsoftheanimalvillage.org", desc:"Animal shelter volunteering, care, and adoption support." },
+  { name:"Keep Arkansas Beautiful", region:"statewide", sub:"env", phone:"(501) 682-3507", web:"https://keeparkansasbeautiful.com", addr:"1 Capitol Mall, Little Rock, AR 72201", desc:"State commission supporting local Keep ___ Beautiful affiliates statewide." },
+  { name:"Engage Arkansas", region:"statewide", sub:"advocacy", web:"https://engagearkansas.org", addr:"101 E Capitol Ave, Little Rock, AR 72201", desc:"Statewide volunteer network under AR Division of Higher Education." },
+  { name:"Arkansas Nonprofit Initiative", region:"statewide", sub:"advocacy", web:"https://arnonprofits.com", desc:"Hub-model network for capacity building across Arkansas nonprofits." },
+  { name:"Arkansas Alliance for Recovery Centered Organizations (AARCO)", region:"statewide", sub:"recovery", web:"https://www.arrecovery.org", addr:"425 W Capitol Ave, Suite 1208, Little Rock, AR 72201", email:"alliance@arrecovery.org", desc:"Statewide network connecting recovery community organizations and peer recovery services." },
+  { name:"Arkansas Opioid Recovery Partnership", region:"statewide", sub:"recovery", web:"https://www.arorp.org", addr:"1401 W Capitol Ave, Suite 420, Little Rock, AR 72201", email:"info@arorp.org", desc:"Statewide initiative funding opioid recovery programs and peer support networks." },
+  { name:"Stepping Stones Recovery of Arkansas", region:"statewide", sub:"recovery", phone:"(479) 317-2468", web:"https://steppingstonesrecoveryar.org", desc:"Peer-run nonprofit building recovery communities. Contact via website for address." },
+  { name:"Narcotics Anonymous Arkansas Regional Helpline", region:"statewide", sub:"recovery", phone:"(888) 501-1607", web:"https://naofnwa.org", desc:"Helpline routed regionally from Rogers, AR. Statewide network of recovery meetings." },
+  // ── NORTHWEST AR ──
+  { name:"Northwest Arkansas Food Bank", region:"nwa", sub:"food", phone:"(479) 872-8774", web:"https://nwafoodbank.org", desc:"Hunger relief and food distribution in NW Arkansas." },
+  { name:"River Valley Regional Food Bank", region:"nwa", sub:"food", phone:"(479) 785-0582", web:"https://www.rvrfoodbank.org", desc:"Food bank serving the Fort Smith and River Valley region." },
+  { name:"Helping Hands Inc.", region:"nwa", sub:"food", phone:"(479) 273-2511", web:"https://helpinghandsnwa.org", addr:"2602 SW D St, Bentonville, AR 72712", email:"bill@HelpingHandsNWA.org", desc:"Nonprofit thrift store providing food, assistance programs, and volunteer opportunities." },
+  { name:"Samaritan Community Center", region:"nwa", sub:"shelter", phone:"(479) 636-4198", web:"https://samcc.org", desc:"Community assistance and social services in Rogers, AR." },
+  { name:"Seven Hills Homeless Center", region:"nwa", sub:"shelter", web:"https://7hillscenter.org", desc:"Day shelter and services for people experiencing homelessness in Fayetteville." },
+  { name:"Community Rescue Mission", region:"nwa", sub:"shelter", phone:"(479) 782-1443", web:"https://www.fscrm.org", addr:"310 North F St, Fort Smith, AR 72901", email:"info@fscrm.org", desc:"Faith-based rescue mission serving homeless families with meals, shelter, and volunteer opportunities." },
+  { name:"99 Balloons", region:"nwa", sub:"family", phone:"(479) 409-2288", web:"https://99balloons.org", desc:"Support and respite for families raising children with disabilities." },
+  { name:"CASA of Northwest Arkansas", region:"nwa", sub:"family", phone:"(479) 725-2213", web:"https://casanwa.org", desc:"Court-appointed advocates for abused and neglected children." },
+  { name:"Appleseeds Teaching Farm", region:"nwa", sub:"family", web:"https://appleseedsnwa.org", desc:"Sustainable agriculture education and community farming." },
+  { name:"Ozark Mission Project", region:"nwa", sub:"family", web:"https://ozarkmissionproject.org", desc:"Youth mission trips and community service projects across the Ozarks." },
+  { name:"Single Parent Scholarship Fund of Northwest Arkansas", region:"nwa", sub:"family", web:"https://spsfnwa.org", desc:"Scholarships and support services for single parents in NW Arkansas." },
+  { name:"Fayetteville Animal Services", region:"nwa", sub:"animal", web:"https://fayetteville-ar.gov", desc:"City animal shelter offering volunteer and adoption support opportunities." },
+  { name:"Bentonville Animal Services", region:"nwa", sub:"animal", web:"https://bentonvillear.com", desc:"City animal shelter offering volunteer and adoption support opportunities." },
+  { name:"OMNI Center for Peace Justice and Ecology", region:"nwa", sub:"advocacy", web:"http://omnicenter.org", desc:"Peace, social justice, and environmental education based in Fayetteville." },
+  { name:"Volunteer Ozarks", region:"nwa", sub:"advocacy", web:"https://volunteerozarks.com", desc:"Volunteer matching platform for NW Arkansas. Contact via website for address." },
+  { name:"Arkansas Justice Reform Coalition", region:"nwa", sub:"advocacy", phone:"(479) 345-1150", web:"https://www.arjusticereform.org", addr:"205 N College Ave, Fayetteville, AR 72701", desc:"Advocacy for criminal justice reform and systemic change in Arkansas." },
+  { name:"Ozark Society", region:"nwa", sub:"env", phone:"(479) 587-8757", web:"https://ozarksociety.net", addr:"P.O. Box 166, Fayetteville, AR 72702", desc:"Conservation and outdoor stewardship in the Ozarks." },
+  { name:"Beaver Watershed Alliance", region:"nwa", sub:"env", phone:"(479) 750-8007", web:"https://beaverwatershedalliance.org", addr:"162 Doolin Dr, Elkins, AR 72727", email:"info@beaverwatershedalliance.org", desc:"Protecting Beaver Lake and its watershed through advocacy and stewardship." },
+  { name:"Buffalo River Watershed Alliance", region:"nwa", sub:"env", phone:"(501) 351-0051", web:"https://buffaloriveralliance.org", addr:"P.O. Box 55, Ponca, AR 72670", email:"BuffaloRiverFoundation@gmail.com", desc:"Conservation of the Buffalo River and its ecosystem." },
+  { name:"Ozark Natural Science Center", region:"nwa", sub:"env", web:"https://onsc.net", desc:"Environmental education and outdoor science programs in the Ozarks." },
+  { name:"Hope Cancer Resources", region:"nwa", sub:"health", web:"https://hopecancerresources.org", desc:"Free support services and volunteer opportunities for those affected by cancer." },
+  { name:"P.E.A.R.L.", region:"nwa", sub:"recovery", phone:"(479) 721-6778", web:"https://klrc.com/community/non-profit-database/details/215", desc:"Supports participants in Benton County specialty courts and the broader recovery community.", rco:true },
+  // ── CENTRAL AR ──
+  { name:"Arkansas Advocates for Children and Families", region:"central", sub:"advocacy", phone:"(501) 371-9678", web:"https://aradvocates.org", desc:"Policy advocacy and research for children and families." },
+  { name:"Arkansas Community Foundation", region:"central", sub:"advocacy", phone:"(501) 372-1116", web:"https://arcf.org", desc:"Grantmaking and philanthropy serving Arkansas communities." },
+  { name:"Central Arkansas Hope Coalition", region:"central", sub:"advocacy", web:"https://arhopecoalition.org", desc:"Coalition connecting social services and support resources across central Arkansas." },
+  { name:"Community Service Inc.", region:"central", sub:"family", phone:"(501) 354-4589", web:"http://www.csiyouth.com", desc:"Works with youth justice programs and community service referrals." },
+  { name:"Community Theatre of Little Rock", region:"central", sub:"family", web:"https://ctlr-act.org", desc:"Volunteer opportunities in arts and community theater." },
+  { name:"Genesis Community Development Center", region:"central", sub:"family", phone:"(501) 386-4400", web:"http://www.genesiscdc.net", desc:"Educational services and community development programs." },
+  { name:"Arkansas Dream Center", region:"central", sub:"family", phone:"(501) 232-0630", web:"https://arkansasdreamcenter.org", addr:"1116 W Daisy L Gatson Bates Dr, Little Rock, AR 72202", desc:"After-school programs, homeless outreach, and community volunteer programs serving Little Rock." },
+  { name:"Ronald McDonald House Charities Arkansas", region:"central", sub:"health", web:"https://rmhcarkansas.org", desc:"Volunteer support for families of seriously ill children near hospitals." },
+  { name:"Project Hope Food Bank", region:"central", sub:"food", phone:"(501) 623-3663", web:"http://projecthopefoodbank.org", desc:"Food bank serving the Hot Springs and Garland County area." },
+  { name:"Grand Cares", region:"central", sub:"food", phone:"(501) 478-1135", desc:"Food bank serving central Arkansas communities. Contact for current address." },
+  { name:"Roland Crisis Center", region:"central", sub:"food", phone:"(501) 993-8689", web:"http://www.rolandcrisiscloset.com", desc:"Food pantry and crisis assistance near Little Rock." },
+  { name:"Little Rock Compassion Center", region:"central", sub:"shelter", phone:"(501) 296-9114", web:"https://lrcompassioncenter.org", addr:"3618 W Roosevelt Rd, Little Rock, AR 72204", email:"frontdesk@lrcompassioncenter.org", desc:"Provides shelter, meals, and community programs — accepts volunteers for service hours." },
+  { name:"Jericho Way Day Resource Center", region:"central", sub:"shelter", phone:"(501) 916-9859", web:"https://depaulusa.org/programs/little-rock", addr:"3000 Springer Blvd, Little Rock, AR 72206", desc:"Day resource center for people experiencing homelessness. Open Mon–Fri 7:30am–2:30pm." },
+  { name:"Dove House", region:"central", sub:"shelter", phone:"(501) 745-5657", addr:"P.O. Box 806, Clinton, AR 72031", desc:"Women's shelter and domestic violence services in Clinton (Van Buren County). Thrift store accepts volunteers." },
+  { name:"Restore Hope", region:"central", sub:"shelter", phone:"(501) 404-9865", web:"https://www.restorehope.io", addr:"1400 W Markham St #300, Little Rock, AR 72201", desc:"Community-focused nonprofit working in justice, family support, and collaborative community service efforts." },
+  { name:"Union Rescue Mission of Little Rock", region:"central", sub:"shelter", phone:"(501) 374-4022", web:"https://urmissionlr.org", desc:"Emergency shelter, meals, and recovery programs." },
+  { name:"Dorcas House", region:"central", sub:"shelter", phone:"(501) 374-4022", web:"https://urmissionlr.org/dorcas-house", desc:"Transitional housing and support services for women and families." },
+  { name:"Recovery Central", region:"central", sub:"recovery", phone:"(501) 703-6470", web:"https://recoverycentral.info", addr:"1305 W Markham St, Little Rock, AR 72201", desc:"Meeting setup, events, and community outreach in the recovery community." },
+  { name:"Wolfe Street Foundation", region:"central", sub:"recovery", phone:"(501) 372-5662", web:"https://www.wolfestreet.org", addr:"1015 Louisiana St, Little Rock, AR 72202", email:"info@wolfestreet.org", desc:"Peer recovery support, meetings, sober events, and volunteer opportunities.", rco:true },
+  { name:"Recovery Life", region:"central", sub:"recovery", phone:"(501) 335-2121", web:"http://www.recoverylife.biz", desc:"Community nonprofit focused on recovery support services. Contact for current address." },
+  { name:"Cocaine Anonymous Arkansas Chapter", region:"central", sub:"recovery", phone:"(501) 301-4827", web:"https://www.caarkansas.org", addr:"3921 Asher Ave, Little Rock, AR 72205", desc:"Peer recovery support meetings and volunteer opportunities." },
+  { name:"Exodus.Life", region:"central", sub:"recovery", web:"https://exodus.life", desc:"Recovery community organization providing peer support and outreach. Contact AARCO for local chapter locations.", rco:true },
+  // ── NORTHEAST AR ──
+  { name:"Food Bank of Northeast Arkansas", region:"ne", sub:"food", phone:"(870) 932-3663", web:"http://www.foodbankofnea.org", addr:"P.O. Box 2097, Jonesboro, AR 72402", desc:"Food bank serving northeast Arkansas counties." },
+  { name:"Food Bank of North Central Arkansas", region:"ne", sub:"food", phone:"(870) 499-7565", web:"http://www.foodbanknca.org", desc:"Food bank serving north central Arkansas." },
+  { name:"Arkansas Foodbank Delta Branch", region:"ne", sub:"food", web:"https://arkansasfoodbank.org", desc:"Arkansas Foodbank branch serving the Arkansas Delta region." },
+  { name:"NEA Divine Intervention", region:"ne", sub:"recovery", web:"https://neadivinervention.org", desc:"Recovery community organization serving northeast Arkansas.", rco:true },
+  // ── SOUTHWEST AR ──
+  { name:"Harvest Regional Food Bank", region:"sw", sub:"food", phone:"(870) 774-1398", web:"http://harvestregionalfoodbank.org", desc:"Food bank serving the Texarkana and southwest Arkansas region." },
+  { name:"Southwest Arkansas Foodbank", region:"sw", sub:"food", phone:"(870) 246-8244", desc:"Food bank serving southwest Arkansas communities." },
+  { name:"Arkansas Foodbank Warren Branch", region:"sw", sub:"food", web:"https://arkansasfoodbank.org", desc:"Arkansas Foodbank branch serving Warren and southeast Arkansas." },
+];
+
+const PI = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 3a1 1 0 011-1h1.5a1 1 0 011 .894l.5 3a1 1 0 01-.271.931l-.9.9a9.021 9.021 0 003.946 3.946l.9-.9a1 1 0 01.931-.271l3 .5A1 1 0 0114 12v1.5a1 1 0 01-1 1A11 11 0 012 3z" stroke="currentColor" stroke-width="1.2"/></svg>`;
+const WI = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M2 8h12M8 2c-1.5 2-2 4-2 6s.5 4 2 6M8 2c1.5 2 2 4 2 6s-.5 4-2 6" stroke="currentColor" stroke-width="1.2"/></svg>`;
+const LI = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 1.5A4.5 4.5 0 0113 6c0 3-5 8.5-5 8.5S3 9 3 6a4.5 4.5 0 015-4.5z" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="6" r="1.5" stroke="currentColor" stroke-width="1.2"/></svg>`;
+const EI = `<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 6l6 4 6-4" stroke="currentColor" stroke-width="1.2"/></svg>`;
+
+let activeR = null, activeS = "all";
+
+function dm(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } }
+
+function buildRegions() {
+  document.getElementById("rtabs").innerHTML = REGIONS.map(r =>
+    `<button class="rt${activeR === r.id ? " on" : ""}" onclick="setR('${r.id}')">${r.l}</button>`
+  ).join("");
+}
+
+function buildSubs() {
+  document.getElementById("subcats").innerHTML = SUBCATS.map(s =>
+    `<button class="sb${activeS === s.id ? " on" : ""}" onclick="setS('${s.id}')">${s.l}</button>`
+  ).join("");
+}
+
+function setR(id) {
+  activeR = id; activeS = "all";
+  document.getElementById("welcome").style.display = "none";
+  document.getElementById("filters-panel").style.display = "block";
+  document.getElementById("q").value = "";
+  buildRegions(); buildSubs(); render();
+}
+
+function setS(id) { activeS = id; buildSubs(); render(); }
+
+function render() {
+  if (!activeR) return;
+  const q = document.getElementById("q").value.toLowerCase();
+  const list = ORGS.filter(o => {
+    const inR = o.region === activeR || (activeR !== "statewide" && o.region === "statewide");
+    const inS = activeS === "all" || o.sub === activeS;
+    const inQ = !q || o.name.toLowerCase().includes(q) || (o.desc || "").toLowerCase().includes(q) || (o.addr || "").toLowerCase().includes(q);
+    return inR && inS && inQ;
+  });
+
+  const rLabel = REGIONS.find(r => r.id === activeR).l;
+  document.getElementById("stats").textContent =
+    `${list.length} organization${list.length !== 1 ? "s" : ""} in ${rLabel}${activeS !== "all" ? " · " + SL[activeS] : ""}`;
+
+  const g = document.getElementById("grid");
+  if (!list.length) { g.innerHTML = '<div class="empty">No organizations match your filters.</div>'; return; }
+
+  g.innerHTML = list.map(o => {
+    const isStatewide = o.region === "statewide";
+    return `<div class="card${o.rco ? " rco" : ""}">
+      <div class="card-top">
+        <span class="card-name">${o.name}</span>
+        <div class="card-badges">
+          <span class="badge b-${o.sub}">${SL[o.sub]}</span>
+          ${o.rco ? '<span class="rco-pill">RCO</span>' : ""}
+        </div>
+      </div>
+      ${isStatewide && activeR !== "statewide" ? '<div class="sw-note"><span class="sw-dot"></span>Statewide org</div>' : ""}
+      ${o.desc ? `<p class="card-desc">${o.desc}</p>` : ""}
+      <div class="card-meta">
+        ${o.addr  ? `<div class="meta-row">${LI}${o.addr}</div>` : ""}
+        ${o.phone ? `<div class="meta-row">${PI}${o.phone}</div>` : ""}
+        ${o.email ? `<div class="meta-row">${EI}<a href="mailto:${o.email}">${o.email}</a></div>` : ""}
+        ${o.web   ? `<div class="meta-row">${WI}<a href="${o.web}" target="_blank" rel="noopener">${dm(o.web)}</a></div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+buildRegions();
+</script>
+</body>
+</html>
